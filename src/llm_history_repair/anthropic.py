@@ -41,7 +41,7 @@ def process(messages: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[
                 continue
             pool.add(block.get("tool_use_id", ""), number, block)
             if seen_other:
-                issues.append(Issue("HR105", turn["index"], "tool_result after other content"))
+                issues.append(Issue("HR103", turn["index"], "tool_result after other content"))
                 seen_other = False
 
     out: list[dict[str, Any]] = []
@@ -73,8 +73,8 @@ def process(messages: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[
                 continue
             if found[0] != number + 1:
                 where = turns[found[0]]["index"]
-                issues.append(Issue("HR103", where, f"result for {ref!r} is not in the next turn", ref))
+                issues.append(Issue("HR110", where, f"result for {ref!r} is not in the next turn", ref))
             waiting.append(found[1])
     if waiting:
         out.append({"role": "user", "content": waiting})
-    return out, issues + pool.leftovers(answered)
+    return out, issues + pool.leftovers(answered, "HR102", "HR111")
