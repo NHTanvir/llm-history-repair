@@ -3,13 +3,17 @@
 from copy import deepcopy
 from typing import Any
 
-from . import anthropic, openai_chat
+from . import anthropic, openai_chat, openai_responses
 from ._core import Issue, RepairResult
 
 __version__ = "0.1.0"
 __all__ = ["APIS", "Issue", "RepairResult", "repair", "validate"]
 
-APIS = {"anthropic": anthropic.process, "openai-chat": openai_chat.process}
+APIS = {
+    "anthropic": anthropic.process,
+    "openai-chat": openai_chat.process,
+    "openai-responses": openai_responses.process,
+}
 
 
 def repair(messages: list[dict[str, Any]], api: str) -> RepairResult:
