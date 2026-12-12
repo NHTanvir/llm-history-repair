@@ -43,12 +43,12 @@ class ResultPool:
                 return index, item
         return None
 
-    def leftovers(self, answered: set[str]) -> list[Issue]:
+    def leftovers(self, answered: set[str], orphan: str, duplicate: str) -> list[Issue]:
         issues = []
         for ref, items in self._items.items():
             for index, _ in items:
                 if ref in answered:
-                    issues.append(Issue("HR104", index, f"duplicate result for {ref!r}", ref))
+                    issues.append(Issue(duplicate, index, f"duplicate result for {ref!r}", ref))
                 else:
-                    issues.append(Issue("HR102", index, f"result for unknown call {ref!r}", ref))
+                    issues.append(Issue(orphan, index, f"result for unknown call {ref!r}", ref))
         return issues

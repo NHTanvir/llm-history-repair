@@ -11,5 +11,8 @@ license = "MIT"
 requires-python = ">=3.11"
 keywords = ["llm", "anthropic", "openai", "tool-calling", "agents"]
 
+[project.scripts]
+llm-history-repair = "llm_history_repair.cli:main"
+
 [project.urls]
 Repository = "https://github.com/NHTanvir/llm-history-repair"
