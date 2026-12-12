@@ -52,7 +52,7 @@ class Anthropic(unittest.TestCase):
             {"role": "assistant", "content": "ok"},
             {"role": "user", "content": [res("a", "real")]},
         ])
-        self.assertEqual(codes(result.issues), ["HR103"])
+        self.assertEqual(codes(result.issues), ["HR110"])
         self.assertEqual(result.messages[1]["content"][0]["content"], "real")
 
     def test_text_before_result(self):
@@ -60,7 +60,7 @@ class Anthropic(unittest.TestCase):
             {"role": "assistant", "content": [use("a")]},
             {"role": "user", "content": [{"type": "text", "text": "x"}, res("a")]},
         ])
-        self.assertEqual(codes(result.issues), ["HR105"])
+        self.assertEqual(codes(result.issues), ["HR103"])
         self.assertEqual(result.messages[1]["content"][0]["type"], "tool_result")
 
 
@@ -75,17 +75,39 @@ class Chat(unittest.TestCase):
 
     def test_missing_and_misplaced(self):
         result = repair([self.call, {"role": "user", "content": "x"}, self.tool("b")], "openai-chat")
-        self.assertEqual(codes(result.issues), ["HR101", "HR103"])
+        self.assertEqual(codes(result.issues), ["HR201", "HR203"])
         self.assertEqual([m["role"] for m in result.messages], ["assistant", "tool", "tool", "user"])
         self.assertEqual(validate(result.messages, "openai-chat"), [])
 
     def test_duplicate_and_orphan(self):
         result = repair([self.call, self.tool("a"), self.tool("b"), self.tool("b"), self.tool("z")], "openai-chat")
-        self.assertEqual(codes(result.issues), ["HR104", "HR102"])
+        self.assertEqual(codes(result.issues), ["HR204", "HR202"])
 
     def test_unknown_api(self):
         with self.assertRaises(ValueError):
             repair([], "nope")
+
+
+class Responses(unittest.TestCase):
+    call = {"type": "function_call", "call_id": "a", "name": "t", "arguments": "{}"}
+
+    def test_valid(self):
+        items = [{"type": "reasoning", "id": "rs_1"}, self.call,
+                 {"type": "function_call_output", "call_id": "a", "output": "ok"}]
+        self.assertEqual(validate(items, "openai-responses"), [])
+
+    def test_missing_output(self):
+        result = repair([self.call, {"role": "user", "content": "x"}], "openai-responses")
+        self.assertEqual(codes(result.issues), ["HR301"])
+        self.assertEqual(result.messages[1]["type"], "function_call_output")
+        self.assertEqual(validate(result.messages, "openai-responses"), [])
+
+    def test_orphan_output_and_dangling_reasoning(self):
+        items = [{"type": "function_call_output", "call_id": "z", "output": "?"},
+                 {"role": "user", "content": "x"}, {"type": "reasoning", "id": "rs_1"}]
+        result = repair(items, "openai-responses")
+        self.assertEqual(codes(result.issues), ["HR302", "HR303"])
+        self.assertEqual(result.messages, [items[1]])
 
 
 if __name__ == "__main__":
