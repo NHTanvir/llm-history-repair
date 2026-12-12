@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-history-repair"
+version = "0.1.0"
+description = "llm-history-repair is a Python library and CLI that fixes broken tool-call history for the Anthropic and OpenAI APIs"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+keywords = ["llm", "anthropic", "openai", "tool-calling", "agents"]
+
+[project.urls]
+Repository = "https://github.com/NHTanvir/llm-history-repair"
